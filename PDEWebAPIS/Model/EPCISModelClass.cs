@@ -407,5 +407,24 @@ namespace PDEWebAPIS.Model
         public string? pending_at_ctso_inward { get; set; }
         public string? disposed_inward { get; set; }
     }
+
+    public class EPCISEntryDetailsForJaptiKamiReqData
+    {
+        public string? village_code { get; set; }
+        public string? cts_no { get; set; }
+    }
+
+    public class EPCISEntryDetailsForJaptiKamiResData
+    {
+        public string? village_code { get; set; }
+        public string? cts_number { get; set; }
+        public int? mutation_srno {  get; set; }
+        public string? entry_status { get; set; }
+        public string? entry_date {  get; set; }
+        public string? mutation_date {  get; set; }
+        public string? mutation_number {  get; set; }
+        public string? entry_details { get; set; }
+        public string? owner_name { get; set; }
+    }
 }
 
