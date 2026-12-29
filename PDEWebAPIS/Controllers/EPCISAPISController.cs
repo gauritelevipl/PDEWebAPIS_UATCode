@@ -3039,5 +3039,50 @@ namespace PDEWebAPIS.Controllers
         //    }
         //}
 
+        //Below code added on  29 Dec 2026
+        [HttpPost]
+        [Route("EntryDetailsForJaptiKami")]
+        public async Task<string> EntryDetailsForJaptiKami([FromBody] string val)
+        //EPCISEntryDetailsForJaptiKamiReqData ePCISEntryDetails)
+        {
+            try
+            {
+                string CallAPIForFlag = Request.Headers["CallAPIFor"]!;
+                if (string.IsNullOrEmpty(CallAPIForFlag))
+                {
+                    throw new HandleException("Send CallAPIFor Flag In Header");
+                }
+                ReponseType type = ReponseType.Success;
+                bool check = true;
+                check = Security.IsBase64String(val);
+                if (!check)
+                {
+                    type = ReponseType.Failure;
+                    _logger.LogInformation("EntryDetailsForJaptiKami - Inout String Is Not Encrypted");
+                    return Security.EnCryptData(JsonConvert.SerializeObject(Ok(ResponseHandler.GetAppResponse(type, "Inout String Is Not Encrypted", ""))));
+                }
+                var decrypted = Security.DeCryptData(val);
+                EPCISEntryDetailsForJaptiKamiReqData ePCISEntryDetails = JsonConvert.DeserializeObject<EPCISEntryDetailsForJaptiKamiReqData>(decrypted!)!;
+                _logger.LogInformation("Get EntryDetailsForJaptiKami Request Data - " + ePCISEntryDetails.village_code + " " + ePCISEntryDetails.cts_no);
+                var response = await epcisServices.EntryDetailsForJaptiKami(ePCISEntryDetails, _logger);
+                _logger.LogInformation("EntryDetailsForJaptiKami Resonse - " + response);
+                if (Convert.ToInt32(response.Split("|")[1]) >= 200 && Convert.ToInt32(response.Split("|")[1]) <= 299)
+                {
+                    //return JsonConvert.SerializeObject(Ok(ResponseHandler.GetAppResponse(type, "Get Entry Details Of Registered Mutation Data Found", response.Split("|")[0])));
+                    return Security.EnCryptData(JsonConvert.SerializeObject(Ok(ResponseHandler.GetAppResponse(type, "Get Japti Kami Data Found", response.Split("|")[0]))));
+                }
+                else
+                {
+                    type = ReponseType.NotFound;
+                    return Security.EnCryptData(JsonConvert.SerializeObject(Ok(ResponseHandler.GetAppResponse(type, "Get Japti Kami Data Not Found", response.Split("|")[0]))));
+                }
+            }
+            catch (Exception ex)
+            {
+                return Security.EnCryptData(JsonConvert.SerializeObject(BadRequest(ResponseHandler.GetExceptionResponse(ex.Message.ToString()))));
+            }
+
+        }
+
     }
 }

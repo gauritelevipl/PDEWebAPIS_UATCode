@@ -3861,5 +3861,17 @@ namespace PDEWebAPIS.Services
                 throw new HandleException($"Fetch failed: {ex.Message}");
             }
         }
+
+        public async Task<string> EntryDetailsForJaptiKami(EPCISEntryDetailsForJaptiKamiReqData body, ILogger _logger)
+        {
+            string response = await SendRequestAsync("EntryDetailsForJaptiKami", HttpMethod.Post, _logger, body);
+            if (response.Split("|")[1] == "200")
+            {
+                var responseData = System.Text.Json.JsonSerializer.Deserialize<List<EPCISEntryDetailsForJaptiKamiResData>>(response.Split("|")[0].ToString());
+                return JsonConvert.SerializeObject(responseData) + "|" + response.Split("|")[1];
+            }
+            else return response;
+            //return response;
+        }
     }
 }
