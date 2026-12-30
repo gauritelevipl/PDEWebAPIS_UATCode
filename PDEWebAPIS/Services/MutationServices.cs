@@ -17424,6 +17424,12 @@ namespace PDEWebAPIS.Services
                 mutationgivertype = "बिनशेती आदेश";
                 mutationtakertype = "";
             }
+            //अपार्टमेंट डीड नोंद
+            else if (applicationDTL.mutation_type_code == "12")
+            {
+                mutationgivertype = "अपार्टमेंट डीड नोंद देणार";
+                mutationtakertype = "अपार्टमेंट डीड नोंद घेणार";
+            }
             application.fetchHibanamaWitnessInfoDataList = fetchHibanamaWitnessInfoDataList;
             //Mutation Giver 
             List<dynamic> giver = mutationgiverData(applicationDTL);
@@ -18168,6 +18174,28 @@ namespace PDEWebAPIS.Services
                     }
                 }
             }
+            //अपार्टमेंट डीड नोंद Giver
+            else if (applicationDTL.mutation_type_code == "12")
+            {
+                mutationgiver = new List<dynamic>();
+                if (!string.IsNullOrEmpty(applicationDTL.mutationgiverIDs))
+                {
+                    string[] giveriIds = applicationDTL.mutationgiverIDs.Split(",");
+
+                    if (giveriIds.Length > 0)
+                    {
+                        for (int i = 0; i < giveriIds.Length; i++)
+                        {
+                            FetchGenericDataForGiver fetchGenericDataForGiver = new FetchGenericDataForGiver();
+                            fetchGenericDataForGiver = FetchGenericNondInformationDataForGiver(Convert.ToInt32(giveriIds[i]));
+                            if (fetchGenericDataForGiver != null)
+                            {
+                                mutationgiver.Add(fetchGenericDataForGiver);
+                            }
+                        }
+                    }
+                }
+            }
             return mutationgiver;
         }
         public List<dynamic> mutationtakerData(ApplicationDTL applicationDTL)
@@ -18402,6 +18430,28 @@ namespace PDEWebAPIS.Services
             else if (applicationDTL.mutation_type_code == "32")
             {
                 mutationtaker = null;
+            }
+            //अपार्टमेंट डीड नोंद
+            else if (applicationDTL.mutation_type_code == "12")
+            {
+                mutationtaker = new List<dynamic>();
+                if (!string.IsNullOrEmpty(applicationDTL.mutationtakerIDs))
+                {
+                    string[] takerIds = applicationDTL.mutationtakerIDs!.Split(",");
+
+                    if (takerIds.Length > 0)
+                    {
+                        for (int i = 0; i < takerIds.Length; i++)
+                        {
+                            FetchGenericNondDataForTaker fetchGenericNondDataForTaker = new FetchGenericNondDataForTaker();
+                            fetchGenericNondDataForTaker = FetchGenericNondInformationDataForTaker(Convert.ToInt32(takerIds[i]));
+                            if (fetchGenericNondDataForTaker != null)
+                            {
+                                mutationtaker.Add(fetchGenericNondDataForTaker);
+                            }
+                        }
+                    }
+                }
             }
             return mutationtaker;
         }
